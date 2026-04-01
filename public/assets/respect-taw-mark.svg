@@ -1,0 +1,78 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="canvas" x1="70" y1="48" x2="443" y2="469" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#17121F" />
+      <stop offset="0.55" stop-color="#0A0911" />
+      <stop offset="1" stop-color="#050408" />
+    </linearGradient>
+    <linearGradient id="hex" x1="111" y1="80" x2="401" y2="430" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B68BFF" />
+      <stop offset="0.38" stop-color="#965BFF" />
+      <stop offset="0.72" stop-color="#7D3BFF" />
+      <stop offset="1" stop-color="#6A20F0" />
+    </linearGradient>
+    <radialGradient id="hexHighlight" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(256 154) rotate(90) scale(284 248)">
+      <stop stop-color="#CDAEFF" stop-opacity="0.55" />
+      <stop offset="0.42" stop-color="#B37EFF" stop-opacity="0.22" />
+      <stop offset="1" stop-color="#6E27EC" stop-opacity="0" />
+    </radialGradient>
+    <filter id="shadow" x="45" y="44" width="422" height="432" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix" />
+      <feColorMatrix
+        in="SourceAlpha"
+        type="matrix"
+        values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
+        result="hardAlpha"
+      />
+      <feOffset dy="20" />
+      <feGaussianBlur stdDeviation="18" />
+      <feComposite in2="hardAlpha" operator="out" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.45 0" />
+      <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1_2" />
+      <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1_2" result="shape" />
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="86" fill="url(#canvas)" />
+
+  <g filter="url(#shadow)">
+    <path
+      d="M169.8 54H342.2C367.2 54 390.4 67.2 403.1 88.8L459.2 184.5C472.2 206.5 472.2 233.5 459.2 255.5L403.1 351.2C390.4 372.8 367.2 386 342.2 386H169.8C144.8 386 121.6 372.8 108.9 351.2L52.8 255.5C39.8 233.5 39.8 206.5 52.8 184.5L108.9 88.8C121.6 67.2 144.8 54 169.8 54Z"
+      fill="url(#hex)"
+    />
+    <path
+      d="M169.8 54H342.2C367.2 54 390.4 67.2 403.1 88.8L459.2 184.5C472.2 206.5 472.2 233.5 459.2 255.5L403.1 351.2C390.4 372.8 367.2 386 342.2 386H169.8C144.8 386 121.6 372.8 108.9 351.2L52.8 255.5C39.8 233.5 39.8 206.5 52.8 184.5L108.9 88.8C121.6 67.2 144.8 54 169.8 54Z"
+      fill="url(#hexHighlight)"
+    />
+    <path
+      d="M169.8 54H342.2C367.2 54 390.4 67.2 403.1 88.8L459.2 184.5C472.2 206.5 472.2 233.5 459.2 255.5L403.1 351.2C390.4 372.8 367.2 386 342.2 386H169.8C144.8 386 121.6 372.8 108.9 351.2L52.8 255.5C39.8 233.5 39.8 206.5 52.8 184.5L108.9 88.8C121.6 67.2 144.8 54 169.8 54Z"
+      stroke="rgba(255,255,255,0.16)"
+      stroke-width="2"
+    />
+  </g>
+
+  <g>
+    <path
+      d="M165 380V132H299C359 132 395 168 395 221C395 267 368 302 323 327"
+      stroke="#F9F7FF"
+      stroke-width="37"
+      stroke-linecap="square"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M165 380L253 291"
+      stroke="#F9F7FF"
+      stroke-width="37"
+      stroke-linecap="square"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M253 291L361 400"
+      stroke="#F9F7FF"
+      stroke-width="37"
+      stroke-linecap="square"
+      stroke-linejoin="round"
+    />
+    <path d="M246 204H316L281 240L246 204Z" fill="#F9F7FF" />
+  </g>
+</svg>

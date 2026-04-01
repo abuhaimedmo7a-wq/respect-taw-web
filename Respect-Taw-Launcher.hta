@@ -1,0 +1,39 @@
+<html>
+  <head>
+    <title>Respect Taw Launcher</title>
+    <hta:application
+      applicationname="RespectTawLauncherRedirect"
+      border="thin"
+      caption="yes"
+      contextmenu="no"
+      maximizebutton="no"
+      minimizebutton="no"
+      navigable="no"
+      scroll="no"
+      selection="no"
+      showintaskbar="yes"
+      singleinstance="yes"
+      sysmenu="yes"
+      windowstate="normal"
+    />
+    <meta charset="utf-8" />
+    <script language="javascript">
+      function launch() {
+        var shell = new ActiveXObject("WScript.Shell");
+        var fso = new ActiveXObject("Scripting.FileSystemObject");
+        var path = unescape(window.location.pathname).replace(/\//g, "\\");
+
+        if (path.charAt(0) === "\\" && path.charAt(2) === ":") {
+          path = path.substring(1);
+        }
+
+        var root = fso.GetParentFolderName(path);
+        var launcherPath = fso.BuildPath(root, "scripts\\show-respect-taw-launcher.ps1");
+
+        shell.Run('powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File "' + launcherPath + '"', 1, false);
+        window.close();
+      }
+    </script>
+  </head>
+  <body onload="launch()"></body>
+</html>

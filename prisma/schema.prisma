@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+model User {
+  id                 String      @id @default(cuid())
+  username           String      @unique
+  passwordHash       String
+  role               Role        @default(USER)
+  status             UserStatus  @default(ACTIVE)
+  canManageSettings  Boolean     @default(false)
+  canManageRules     Boolean     @default(false)
+  canManageStreamers Boolean     @default(false)
+  canManageUsers     Boolean     @default(false)
+  canManageServer    Boolean     @default(false)
+  canUploadMedia     Boolean     @default(false)
+  avatarUrl          String?
+  bio                String?
+  mustChangePassword Boolean     @default(false)
+  lastLoginAt        DateTime?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+}
+
+model SiteSetting {
+  id                    String   @id @default("site")
+  serverName            String
+  brandArabic           String
+  heroBadge             String
+  heroTitle             String
+  heroDescription       String
+  welcomeTitle          String
+  welcomeDescription    String
+  footerDescription     String
+  discordUrl            String?
+  rulesNotice           String
+  isServerOnline        Boolean  @default(true)
+  playersOnline         Int      @default(0)
+  maxPlayers            Int      @default(128)
+  serverStatusTitle     String   @default("حالة السيرفر")
+  serverStatusBody      String   @default("يتم تحديث حالة السيرفر من لوحة التحكم.")
+  serverIp              String?
+  connectUrl            String?
+  serverInfoTitle       String   @default("مركز معلومات السيرفر")
+  serverInfoDescription String   @default("مرجع سريع يعرض أهم بيانات السيرفر وطريقة الدخول والمعلومات التشغيلية بشكل منظم.")
+  serverExtraActionLabel String?
+  serverExtraActionUrl  String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model Rule {
+  id        String   @id @default(cuid())
+  sortOrder Int      @default(0)
+  title     String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Streamer {
+  id          String   @id @default(cuid())
+  sortOrder   Int      @default(0)
+  name        String
+  channelUrl  String
+  imageUrl    String?
+  description String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ServerInfoItem {
+  id        String   @id @default(cuid())
+  sortOrder Int      @default(0)
+  title     String
+  value     String
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
