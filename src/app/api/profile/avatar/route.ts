@@ -1,15 +1,6 @@
-import fs from "node:fs/promises";
-import path from "node:path";
-import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth-guards";
-
-const allowedTypes = new Map([
-  ["image/jpeg", "jpg"],
-  ["image/png", "png"],
-  ["image/webp", "webp"],
-  ["image/avif", "avif"],
-]);
+import { uploadImageAsset } from "@/lib/media-storage";
 
 export async function POST(request: Request) {
   const user = await getCurrentUser();
@@ -25,27 +16,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "لم يتم إرفاق ملف." }, { status: 400 });
   }
 
-  if (!allowedTypes.has(file.type)) {
-    return NextResponse.json(
-      { message: "نوع الملف غير مدعوم. ارفع صورة بصيغة JPG أو PNG أو WEBP أو AVIF." },
-      { status: 400 },
-    );
+  try {
+    const url = await uploadImageAsset(file, "avatars");
+
+    return NextResponse.json({
+      message: "تم رفع صورة الحساب بنجاح.",
+      url,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "تعذر رفع صورة الحساب.";
+    return NextResponse.json({ message }, { status: 400 });
   }
-
-  if (file.size > 5 * 1024 * 1024) {
-    return NextResponse.json({ message: "حجم الصورة يجب أن يكون أقل من 5MB." }, { status: 400 });
-  }
-
-  const extension = allowedTypes.get(file.type) ?? "jpg";
-  const fileName = `${randomUUID()}.${extension}`;
-  const uploadsDirectory = path.join(process.cwd(), "public", "uploads", "avatars");
-  const filePath = path.join(uploadsDirectory, fileName);
-
-  await fs.mkdir(uploadsDirectory, { recursive: true });
-  await fs.writeFile(filePath, Buffer.from(await file.arrayBuffer()));
-
-  return NextResponse.json({
-    message: "تم رفع صورة الحساب بنجاح.",
-    url: `/uploads/avatars/${fileName}`,
-  });
 }

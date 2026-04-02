@@ -1,31 +1,11 @@
 import "dotenv/config";
-import fs from "node:fs";
 import path from "node:path";
-import Database from "better-sqlite3";
+import { pathToFileURL } from "node:url";
+import { createClient, type Client } from "@libsql/client";
+import { getLibsqlConfig } from "../src/lib/database-config";
 
-function resolveSqliteFilePath(databaseUrl: string) {
-  if (!databaseUrl.startsWith("file:")) {
-    throw new Error("This setup script currently supports only SQLite file URLs.");
-  }
-
-  const filePath = databaseUrl.replace(/^file:/, "");
-
-  if (path.isAbsolute(filePath)) {
-    return filePath;
-  }
-
-  return path.resolve(process.cwd(), filePath);
-}
-
-export function ensureDatabaseSchema() {
-  const databaseUrl = process.env.DATABASE_URL ?? "file:./prisma/dev.db";
-  const databasePath = resolveSqliteFilePath(databaseUrl);
-
-  fs.mkdirSync(path.dirname(databasePath), { recursive: true });
-
-  const db = new Database(databasePath);
-
-  db.exec(`
+const schemaStatements = [
+  `
     CREATE TABLE IF NOT EXISTS "User" (
       "id" TEXT NOT NULL PRIMARY KEY,
       "username" TEXT NOT NULL,
@@ -44,8 +24,9 @@ export function ensureDatabaseSchema() {
       "lastLoginAt" DATETIME,
       "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       "updatedAt" DATETIME NOT NULL
-    );
-
+    )
+  `,
+  `
     CREATE TABLE IF NOT EXISTS "SiteSetting" (
       "id" TEXT NOT NULL PRIMARY KEY DEFAULT 'site',
       "serverName" TEXT NOT NULL,
@@ -61,18 +42,19 @@ export function ensureDatabaseSchema() {
       "isServerOnline" BOOLEAN NOT NULL DEFAULT true,
       "playersOnline" INTEGER NOT NULL DEFAULT 0,
       "maxPlayers" INTEGER NOT NULL DEFAULT 128,
-      "serverStatusTitle" TEXT NOT NULL DEFAULT 'حالة السيرفر',
-      "serverStatusBody" TEXT NOT NULL DEFAULT 'يتم تحديث حالة السيرفر من لوحة التحكم.',
+      "serverStatusTitle" TEXT NOT NULL DEFAULT 'Server Status',
+      "serverStatusBody" TEXT NOT NULL DEFAULT 'Update the server status from the dashboard.',
       "serverIp" TEXT,
       "connectUrl" TEXT,
-      "serverInfoTitle" TEXT NOT NULL DEFAULT 'مركز معلومات السيرفر',
-      "serverInfoDescription" TEXT NOT NULL DEFAULT 'مرجع سريع يعرض أهم بيانات السيرفر وطريقة الدخول والمعلومات التشغيلية بشكل منظم.',
+      "serverInfoTitle" TEXT NOT NULL DEFAULT 'Server Information',
+      "serverInfoDescription" TEXT NOT NULL DEFAULT 'A structured view of the main server information.',
       "serverExtraActionLabel" TEXT,
       "serverExtraActionUrl" TEXT,
       "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       "updatedAt" DATETIME NOT NULL
-    );
-
+    )
+  `,
+  `
     CREATE TABLE IF NOT EXISTS "Rule" (
       "id" TEXT NOT NULL PRIMARY KEY,
       "sortOrder" INTEGER NOT NULL DEFAULT 0,
@@ -80,8 +62,9 @@ export function ensureDatabaseSchema() {
       "content" TEXT NOT NULL,
       "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       "updatedAt" DATETIME NOT NULL
-    );
-
+    )
+  `,
+  `
     CREATE TABLE IF NOT EXISTS "Streamer" (
       "id" TEXT NOT NULL PRIMARY KEY,
       "sortOrder" INTEGER NOT NULL DEFAULT 0,
@@ -92,8 +75,9 @@ export function ensureDatabaseSchema() {
       "isActive" BOOLEAN NOT NULL DEFAULT true,
       "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       "updatedAt" DATETIME NOT NULL
-    );
-
+    )
+  `,
+  `
     CREATE TABLE IF NOT EXISTS "ServerInfoItem" (
       "id" TEXT NOT NULL PRIMARY KEY,
       "sortOrder" INTEGER NOT NULL DEFAULT 0,
@@ -102,41 +86,59 @@ export function ensureDatabaseSchema() {
       "note" TEXT,
       "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       "updatedAt" DATETIME NOT NULL
-    );
+    )
+  `,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "User_username_key" ON "User"("username")`,
+];
 
-    CREATE UNIQUE INDEX IF NOT EXISTS "User_username_key" ON "User"("username");
-  `);
+const columnStatements = [
+  [`User`, `canManageSettings`, `ALTER TABLE "User" ADD COLUMN "canManageSettings" BOOLEAN NOT NULL DEFAULT false`],
+  [`User`, `canManageRules`, `ALTER TABLE "User" ADD COLUMN "canManageRules" BOOLEAN NOT NULL DEFAULT false`],
+  [`User`, `canManageStreamers`, `ALTER TABLE "User" ADD COLUMN "canManageStreamers" BOOLEAN NOT NULL DEFAULT false`],
+  [`User`, `canManageUsers`, `ALTER TABLE "User" ADD COLUMN "canManageUsers" BOOLEAN NOT NULL DEFAULT false`],
+  [`User`, `canManageServer`, `ALTER TABLE "User" ADD COLUMN "canManageServer" BOOLEAN NOT NULL DEFAULT false`],
+  [`User`, `canUploadMedia`, `ALTER TABLE "User" ADD COLUMN "canUploadMedia" BOOLEAN NOT NULL DEFAULT false`],
+  [`SiteSetting`, `isServerOnline`, `ALTER TABLE "SiteSetting" ADD COLUMN "isServerOnline" BOOLEAN NOT NULL DEFAULT true`],
+  [`SiteSetting`, `playersOnline`, `ALTER TABLE "SiteSetting" ADD COLUMN "playersOnline" INTEGER NOT NULL DEFAULT 0`],
+  [`SiteSetting`, `maxPlayers`, `ALTER TABLE "SiteSetting" ADD COLUMN "maxPlayers" INTEGER NOT NULL DEFAULT 128`],
+  [`SiteSetting`, `serverStatusTitle`, `ALTER TABLE "SiteSetting" ADD COLUMN "serverStatusTitle" TEXT NOT NULL DEFAULT 'Server Status'`],
+  [`SiteSetting`, `serverStatusBody`, `ALTER TABLE "SiteSetting" ADD COLUMN "serverStatusBody" TEXT NOT NULL DEFAULT 'Update the server status from the dashboard.'`],
+  [`SiteSetting`, `serverIp`, `ALTER TABLE "SiteSetting" ADD COLUMN "serverIp" TEXT`],
+  [`SiteSetting`, `connectUrl`, `ALTER TABLE "SiteSetting" ADD COLUMN "connectUrl" TEXT`],
+  [`SiteSetting`, `serverInfoTitle`, `ALTER TABLE "SiteSetting" ADD COLUMN "serverInfoTitle" TEXT NOT NULL DEFAULT 'Server Information'`],
+  [`SiteSetting`, `serverInfoDescription`, `ALTER TABLE "SiteSetting" ADD COLUMN "serverInfoDescription" TEXT NOT NULL DEFAULT 'A structured view of the main server information.'`],
+  [`SiteSetting`, `serverExtraActionLabel`, `ALTER TABLE "SiteSetting" ADD COLUMN "serverExtraActionLabel" TEXT`],
+  [`SiteSetting`, `serverExtraActionUrl`, `ALTER TABLE "SiteSetting" ADD COLUMN "serverExtraActionUrl" TEXT`],
+] as const;
 
-  ensureColumn(db, "User", "canManageSettings", `ALTER TABLE "User" ADD COLUMN "canManageSettings" BOOLEAN NOT NULL DEFAULT false`);
-  ensureColumn(db, "User", "canManageRules", `ALTER TABLE "User" ADD COLUMN "canManageRules" BOOLEAN NOT NULL DEFAULT false`);
-  ensureColumn(db, "User", "canManageStreamers", `ALTER TABLE "User" ADD COLUMN "canManageStreamers" BOOLEAN NOT NULL DEFAULT false`);
-  ensureColumn(db, "User", "canManageUsers", `ALTER TABLE "User" ADD COLUMN "canManageUsers" BOOLEAN NOT NULL DEFAULT false`);
-  ensureColumn(db, "User", "canManageServer", `ALTER TABLE "User" ADD COLUMN "canManageServer" BOOLEAN NOT NULL DEFAULT false`);
-  ensureColumn(db, "User", "canUploadMedia", `ALTER TABLE "User" ADD COLUMN "canUploadMedia" BOOLEAN NOT NULL DEFAULT false`);
+async function ensureColumn(client: Client, tableName: string, columnName: string, statement: string) {
+  const columns = await client.execute(`PRAGMA table_info("${tableName}")`);
+  const hasColumn = columns.rows.some((column) => String((column as Record<string, unknown>).name) === columnName);
 
-  ensureColumn(db, "SiteSetting", "isServerOnline", `ALTER TABLE "SiteSetting" ADD COLUMN "isServerOnline" BOOLEAN NOT NULL DEFAULT true`);
-  ensureColumn(db, "SiteSetting", "playersOnline", `ALTER TABLE "SiteSetting" ADD COLUMN "playersOnline" INTEGER NOT NULL DEFAULT 0`);
-  ensureColumn(db, "SiteSetting", "maxPlayers", `ALTER TABLE "SiteSetting" ADD COLUMN "maxPlayers" INTEGER NOT NULL DEFAULT 128`);
-  ensureColumn(db, "SiteSetting", "serverStatusTitle", `ALTER TABLE "SiteSetting" ADD COLUMN "serverStatusTitle" TEXT NOT NULL DEFAULT 'حالة السيرفر'`);
-  ensureColumn(db, "SiteSetting", "serverStatusBody", `ALTER TABLE "SiteSetting" ADD COLUMN "serverStatusBody" TEXT NOT NULL DEFAULT 'يتم تحديث حالة السيرفر من لوحة التحكم.'`);
-  ensureColumn(db, "SiteSetting", "serverIp", `ALTER TABLE "SiteSetting" ADD COLUMN "serverIp" TEXT`);
-  ensureColumn(db, "SiteSetting", "connectUrl", `ALTER TABLE "SiteSetting" ADD COLUMN "connectUrl" TEXT`);
-  ensureColumn(db, "SiteSetting", "serverInfoTitle", `ALTER TABLE "SiteSetting" ADD COLUMN "serverInfoTitle" TEXT NOT NULL DEFAULT 'مركز معلومات السيرفر'`);
-  ensureColumn(db, "SiteSetting", "serverInfoDescription", `ALTER TABLE "SiteSetting" ADD COLUMN "serverInfoDescription" TEXT NOT NULL DEFAULT 'مرجع سريع يعرض أهم بيانات السيرفر وطريقة الدخول والمعلومات التشغيلية بشكل منظم.'`);
-  ensureColumn(db, "SiteSetting", "serverExtraActionLabel", `ALTER TABLE "SiteSetting" ADD COLUMN "serverExtraActionLabel" TEXT`);
-  ensureColumn(db, "SiteSetting", "serverExtraActionUrl", `ALTER TABLE "SiteSetting" ADD COLUMN "serverExtraActionUrl" TEXT`);
-
-  db.close();
-}
-
-function ensureColumn(db: Database.Database, tableName: string, columnName: string, statement: string) {
-  const columns = db
-    .prepare(`PRAGMA table_info("${tableName}")`)
-    .all() as Array<{ name: string }>;
-
-  if (!columns.some((column) => column.name === columnName)) {
-    db.exec(statement);
+  if (!hasColumn) {
+    await client.execute(statement);
   }
 }
 
-ensureDatabaseSchema();
+export async function ensureDatabaseSchema() {
+  const client = createClient(getLibsqlConfig());
+
+  try {
+    await client.batch(schemaStatements, "write");
+
+    for (const [tableName, columnName, statement] of columnStatements) {
+      await ensureColumn(client, tableName, columnName, statement);
+    }
+  } finally {
+    client.close();
+  }
+}
+
+const directRunTarget = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : null;
+
+if (directRunTarget === import.meta.url) {
+  ensureDatabaseSchema().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}

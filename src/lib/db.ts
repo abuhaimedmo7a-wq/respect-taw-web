@@ -1,17 +1,13 @@
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "@/generated/prisma/client";
+import { createPrismaAdapter } from "@/lib/prisma-adapter";
 
 declare global {
   var prisma: PrismaClient | undefined;
 }
 
-const adapter = new PrismaBetterSqlite3({
-  url: process.env.DATABASE_URL ?? "file:./prisma/dev.db",
-});
-
 function createPrismaClient() {
   return new PrismaClient({
-    adapter,
+    adapter: createPrismaAdapter(),
     log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"],
   });
 }

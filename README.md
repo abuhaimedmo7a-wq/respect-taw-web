@@ -1,24 +1,15 @@
 # Respect Taw | ريسبكت تاو
 
-موقع عربي احترافي كامل لسيرفر رول بلاي مبني باستخدام `Next.js + TypeScript + Tailwind CSS + Prisma + NextAuth` مع دعم RTL كامل، لوحة تحكم إدارية، ومحتوى ديناميكي قابل للتطوير.
+موقع عربي RTL لسيرفر رول بلاي مبني بـ `Next.js + TypeScript + Tailwind CSS + Prisma + NextAuth`.
 
-## المميزات
+## أهم المزايا
 
-- واجهة عربية فخمة ومتجاوبة مع الجوال والكمبيوتر
-- صفحة رئيسية احترافية بمحتوى قابل للتعديل من لوحة التحكم
-- صفحة قوانين ديناميكية
-- صفحة استريمرز ببطاقات أنيقة وروابط مباشرة
-- تسجيل دخول وإنشاء حساب وتسجيل خروج
-- حماية للمسارات الإدارية
-- تشفير كلمات المرور باستخدام `bcryptjs`
-- إجبار حساب `Super Admin` على تغيير كلمة المرور عند أول تسجيل دخول
-- لوحة تحكم لإدارة:
-  - إعدادات الصفحة الرئيسية
-  - القوانين
-  - الاستريمرز
-  - المستخدمين
-  - حالة السيرفر
-- قاعدة بيانات SQLite للتجربة مع Prisma Schema منظم
+- واجهة عربية فخمة ومتجاوبة
+- صفحات: الرئيسية، القوانين، الاستريمرز، تسجيل الدخول، إنشاء الحساب، الملف الشخصي، لوحة التحكم
+- صلاحيات إدارية مفصلة
+- حساب `Super Admin` افتراضي
+- رفع صور للحسابات والاستريمرز
+- جاهزية تشغيل محليًا، وعلى Vercel
 
 ## التقنيات
 
@@ -28,18 +19,19 @@
 - `Tailwind CSS 4`
 - `Prisma 7`
 - `NextAuth`
-- `SQLite`
+- `Turso / libSQL` للنشر السحابي
+- `Cloudinary` لرفع الصور على النسخة العامة
 
 ## الحساب الإداري الافتراضي
 
 - `username`: `taw1234567`
-- كلمة المرور تأتي من المتغير:
+- كلمة المرور تأتي من:
   - `SUPER_ADMIN_PASSWORD`
-- عند أول تسجيل دخول سيتم تحويل الحساب إلى صفحة تغيير كلمة المرور إجباريًا
+- عند أول تسجيل دخول سيتم إجبار الحساب على تغيير كلمة المرور
 
-## ملف البيئة
+## التشغيل المحلي
 
-انسخ الملف:
+1. انسخ:
 
 ```bash
 .env.example
@@ -51,127 +43,100 @@
 .env
 ```
 
-ثم عدّل القيم التالية:
+2. املأ القيم الأساسية:
 
 ```env
-DATABASE_URL="file:./prisma/dev.db"
+LOCAL_DATABASE_URL="file:./prisma/dev.db"
 NEXTAUTH_URL="http://localhost:3000"
 NEXTAUTH_SECRET="replace-with-a-long-random-secret"
 SUPER_ADMIN_PASSWORD="replace-with-a-strong-super-admin-password"
 ```
 
-وللنشر العام الدائم على سيرفر حقيقي استخدم:
-
-```bash
-.env.production.example
-```
-
-ثم أنشئ ملف:
-
-```bash
-.env.production
-```
-
-## التشغيل خطوة بخطوة
-
-1. تثبيت الاعتماديات:
+3. ثبّت الحزم:
 
 ```bash
 npm install
 ```
 
-2. تهيئة قاعدة البيانات وإضافة البيانات الأساسية:
+4. جهّز قاعدة البيانات والمحتوى الافتراضي:
 
 ```bash
 npm run db:setup
 ```
 
-3. تشغيل المشروع محليًا:
+5. شغّل المشروع:
 
 ```bash
 npm run dev
 ```
 
-4. فتح الموقع:
+6. افتح:
 
 ```text
 http://localhost:3000
 ```
 
-## التشغيل بدون CMD
+## النشر على Vercel
 
-إذا كنت على ويندوز، فصار عندك الآن مشغّل رسومي فعلي مبني على واجهة ويندوز بدل `HTA` القديم:
+النسخة العامة على Vercel تحتاج:
 
-- [Respect-Taw-Launcher.hta](C:/Users/abuha/Documents/Playground/respect-taw-web/Respect-Taw-Launcher.hta)
-- [launch-respect-taw.vbs](C:/Users/abuha/Documents/Playground/respect-taw-web/launch-respect-taw.vbs)
+- `Turso` بدل SQLite المحلي
+- `Cloudinary` بدل حفظ الصور داخل `public/uploads`
 
-الطريقة:
+### 1. أنشئ قاعدة Turso
 
-1. ثبّت الاعتماديات مرة واحدة عبر `npm install`
-2. جهّز قاعدة البيانات مرة واحدة عبر `npm run db:setup`
-3. افتح `Respect-Taw-Launcher.hta` مباشرة أو شغّل `launch-respect-taw.vbs`
-4. من الواجهة اختر:
-   - `تشغيل الموقع`
-   - `إعادة التشغيل`
-   - `فتح الموقع`
-   - `إيقاف الموقع`
-   - `فتح السجلات`
+أنشئ قاعدة جديدة من Turso ثم خذ:
 
-ملاحظات:
+- `TURSO_DATABASE_URL`
+- `TURSO_AUTH_TOKEN`
 
-- هذه الطريقة لا تفتح `CMD` وتعمل من خلال نافذة تشغيل خاصة بالمشروع
-- ملف `launch-respect-taw.vbs` يفتح الآن مشغّل ويندوز الحقيقي الموجود في `scripts/show-respect-taw-launcher.ps1`
-- السجلات تحفظ داخل مجلد `.runtime`
-- إذا كان الموقع شغال بالفعل، تستطيع فتحه مباشرة من نفس المشغّل
-- ملف [stop-respect-taw.vbs](C:/Users/abuha/Documents/Playground/respect-taw-web/stop-respect-taw.vbs) ما زال متوفرًا كإيقاف سريع
+المراجع الرسمية:
 
-## رابط دائم عام
+- [Prisma + Turso](https://docs.prisma.io/docs/v6/orm/overview/databases/turso)
+- [Turso TypeScript SDK](https://docs.turso.tech/sdk/ts/quickstart)
 
-تم تجهيز المشروع الآن لمسار نشر دائم على `VPS + Docker + Caddy` بدون تغيير قاعدة البيانات الحالية.
+### 2. أنشئ حساب Cloudinary
 
-الملفات الخاصة بهذا المسار:
+من لوحة Cloudinary خذ:
 
-- [Dockerfile](C:/Users/abuha/Documents/Playground/respect-taw-web/Dockerfile)
-- [docker-compose.public.yml](C:/Users/abuha/Documents/Playground/respect-taw-web/docker-compose.public.yml)
-- [Caddyfile](C:/Users/abuha/Documents/Playground/respect-taw-web/deploy/Caddyfile)
-- [.env.production.example](C:/Users/abuha/Documents/Playground/respect-taw-web/.env.production.example)
+- `CLOUDINARY_CLOUD_NAME`
+- `CLOUDINARY_API_KEY`
+- `CLOUDINARY_API_SECRET`
 
-المطلوب منك على السيرفر:
+المراجع الرسمية:
 
-1. اربط الدومين بعنوان IP الخاص بالسيرفر
-2. انسخ المشروع إلى السيرفر
-3. أنشئ ملف `.env.production` من المثال
-4. شغّل:
+- [Cloudinary Node SDK](https://cloudinary.com/documentation/node_integration)
+- [Cloudinary Uploads](https://cloudinary.com/documentation/node_image_and_video_upload)
+
+### 3. أضف متغيرات البيئة في Vercel
+
+استخدم الملف:
 
 ```bash
-docker compose --env-file .env.production -f docker-compose.public.yml up -d --build
+.env.vercel.example
 ```
 
-بعدها سيعمل:
-
-- التطبيق على حاوية مستقلة
-- `Caddy` كواجهة عامة مع HTTPS تلقائي
-- قاعدة البيانات SQLite داخل volume دائم
-- مجلد الصور المرفوعة داخل volume دائم
-
-ملاحظات مهمة:
-
-- استخدم في `.env.production` هذه القيم بالصيغة الصحيحة:
+وضع القيم التالية داخل Vercel:
 
 ```env
-DOMAIN="example.com"
-ADMIN_EMAIL="admin@example.com"
-DATABASE_URL="file:./data/prod.db"
-NEXTAUTH_URL="https://example.com"
+NEXTAUTH_URL="https://your-project.vercel.app"
 NEXTAUTH_SECRET="replace-with-a-long-random-secret"
 SUPER_ADMIN_PASSWORD="replace-with-a-strong-super-admin-password"
+TURSO_DATABASE_URL="libsql://your-database-name.turso.io"
+TURSO_AUTH_TOKEN="replace-with-your-turso-auth-token"
+CLOUDINARY_CLOUD_NAME="replace-with-your-cloud-name"
+CLOUDINARY_API_KEY="replace-with-your-cloudinary-api-key"
+CLOUDINARY_API_SECRET="replace-with-your-cloudinary-api-secret"
 ```
 
-- التشغيل الإنتاجي سيقوم تلقائيًا بـ:
-  - إنشاء الجداول إذا لم تكن موجودة
-  - إنشاء الحساب الإداري الأساسي إذا لم يكن موجودًا
-  - إضافة البيانات الأساسية فقط عند أول تشغيل
-- لن يعيد ضبط المحتوى في كل مرة مثل `db:seed`
+### 4. أعد النشر
+
+بعد إضافة القيم في Vercel:
+
+- افتح المشروع
+- ادخل `Settings > Environment Variables`
+- أضف القيم
+- ثم `Redeploy`
 
 ## أوامر مفيدة
 
@@ -186,64 +151,9 @@ npm run db:seed
 npm run db:studio
 ```
 
-## هيكل المشروع
+## ملاحظات مهمة
 
-```text
-respect-taw-web/
-  prisma/
-    bootstrap.ts
-    default-content.ts
-    schema.prisma
-    seed.ts
-    setup.ts
-  scripts/
-    launcher-common.ps1
-    launcher-status.ps1
-    restart-respect-taw-hidden.ps1
-    show-respect-taw-launcher.ps1
-    start-respect-taw-hidden.ps1
-    stop-respect-taw-hidden.ps1
-  src/
-    app/
-      (public)/
-      (auth)/
-      dashboard/
-      api/
-    components/
-      auth/
-      dashboard/
-      layout/
-      sections/
-      ui/
-    generated/
-    lib/
-    types/
-  Respect-Taw-Launcher.hta
-  launch-respect-taw.vbs
-  stop-respect-taw.vbs
-  .env.example
-  next.config.mjs
-  package.json
-```
-
-## الصفحات المتوفرة
-
-- `/` الرئيسية
-- `/rules` القوانين
-- `/streamers` قائمة الاستريمر
-- `/login` تسجيل الدخول
-- `/register` إنشاء حساب
-- `/change-password` تغيير كلمة المرور الأول
-- `/dashboard` لوحة التحكم
-- `/dashboard/settings` إعدادات الموقع
-- `/dashboard/rules` إدارة القوانين
-- `/dashboard/streamers` إدارة الاستريمرز
-- `/dashboard/users` إدارة المستخدمين
-- `/dashboard/server-status` حالة السيرفر
-
-## ملاحظات
-
-- جميع النصوص والواجهات باتجاه `RTL`
-- القوانين والاستريمرز وإعدادات الصفحة الرئيسية مخزنة في قاعدة البيانات
-- المسارات الإدارية محمية على مستوى الصفحات وواجهات الـ API
-- يمكن استبدال SQLite لاحقًا بقاعدة بيانات أخرى عبر Prisma إذا رغبت في تطوير المشروع أكثر
+- محليًا يمكن للمشروع أن يعمل على ملف SQLite محلي عبر `LOCAL_DATABASE_URL`
+- على Vercel يجب استخدام `Turso`
+- رفع الصور على Vercel يتطلب `Cloudinary`
+- جميع النصوص والواجهات تدعم `RTL`

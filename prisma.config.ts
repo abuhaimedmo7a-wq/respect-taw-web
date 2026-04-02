@@ -1,8 +1,9 @@
 import "dotenv/config";
 import path from "node:path";
 import { defineConfig } from "prisma/config";
+import { getPrismaCliDatabaseUrl } from "./src/lib/database-config";
 
-const runtimeDatabaseUrl = process.env.DATABASE_URL ?? "file:./prisma/dev.db";
+const runtimeDatabaseUrl = getPrismaCliDatabaseUrl();
 
 function normalizeSqliteUrlForPrismaCli(databaseUrl: string) {
   if (!databaseUrl.startsWith("file:")) {
