@@ -33,79 +33,94 @@ export const siteSettingDefaults = {
 
 export const defaultRules = [
   {
+    id: "rule-respect",
     sortOrder: 1,
     title: "الاحترام المتبادل",
     content:
       "يجب احترام جميع اللاعبين داخل السيرفر، ويمنع السب، القذف، العنصرية أو أي إساءة لفظية.",
   },
   {
+    id: "rule-rdm",
     sortOrder: 2,
     title: "منع العشوائية (RDM)",
     content: "يمنع قتل اللاعبين أو الاعتداء عليهم بدون سبب أو سيناريو واضح داخل الرول بلاي.",
   },
   {
+    id: "rule-vdm",
     sortOrder: 3,
     title: "منع الدهس العشوائي (VDM)",
     content: "يمنع استخدام المركبات لدهس اللاعبين بدون سبب داخل سيناريو RP.",
   },
   {
+    id: "rule-fail-rp",
     sortOrder: 4,
     title: "منع الخروج من الرول بلاي (Fail RP)",
     content:
       "يجب الالتزام بالتمثيل الواقعي وعدم القيام بتصرفات غير منطقية داخل السيناريو.",
   },
   {
+    id: "rule-meta-gaming",
     sortOrder: 5,
     title: "منع الميتا قيم (Meta Gaming)",
     content: "يمنع استخدام أي معلومات خارج اللعبة داخل الرول بلاي.",
   },
   {
+    id: "rule-power-gaming",
     sortOrder: 6,
     title: "منع الباور قيم (Power Gaming)",
     content:
       "يمنع إجبار لاعب آخر على فعل شيء بدون إعطائه فرصة للرد داخل السيناريو.",
   },
   {
+    id: "rule-scenarios",
     sortOrder: 7,
     title: "احترام السيناريوهات",
     content: "يجب عدم تخريب السيناريوهات أو التدخل فيها بدون سبب داخل الرول بلاي.",
   },
   {
+    id: "rule-safe-zones",
     sortOrder: 8,
     title: "المناطق الآمنة",
     content: "يمنع القيام بأي أعمال إجرامية داخل المناطق الآمنة المحددة من قبل الإدارة.",
   },
   {
+    id: "rule-weapons",
     sortOrder: 9,
     title: "استخدام الأسلحة",
     content: "يجب أن يكون استخدام الأسلحة ضمن سيناريو منطقي وليس بشكل عشوائي.",
   },
   {
+    id: "rule-exploits",
     sortOrder: 10,
     title: "منع استغلال الثغرات",
     content: "يمنع استغلال أي خلل أو ثغرة داخل السيرفر، ويجب الإبلاغ عنها فورًا للإدارة.",
   },
   {
+    id: "rule-admin",
     sortOrder: 11,
     title: "احترام الإدارة",
     content: "يجب احترام قرارات الإدارة، وفي حال وجود اعتراض يتم التواصل معهم بشكل محترم.",
   },
   {
+    id: "rule-names",
     sortOrder: 12,
     title: "الأسماء غير اللائقة",
     content: "يمنع استخدام أسماء غير لائقة أو مخالفة لجو الرول بلاي.",
   },
   {
+    id: "rule-vehicles",
     sortOrder: 13,
     title: "المركبات الواقعية",
     content: "يجب استخدام المركبات بشكل منطقي وعدم القيادة بطريقة غير واقعية.",
   },
   {
+    id: "rule-advertising",
     sortOrder: 14,
     title: "منع الإعلانات",
     content: "يمنع الإعلان عن أي سيرفر أو منصة أخرى داخل السيرفر.",
   },
   {
+    id: "rule-punishments",
     sortOrder: 15,
     title: "العقوبات",
     content:
@@ -115,6 +130,7 @@ export const defaultRules = [
 
 export const defaultStreamers = [
   {
+    id: "streamer-alpha",
     sortOrder: 1,
     name: "Streamer Alpha",
     channelUrl: "https://www.youtube.com/@RespectTaw",
@@ -125,6 +141,7 @@ export const defaultStreamers = [
     isActive: true,
   },
   {
+    id: "streamer-bravo",
     sortOrder: 2,
     name: "Streamer Bravo",
     channelUrl: "https://www.twitch.tv/",
@@ -138,30 +155,35 @@ export const defaultStreamers = [
 
 export const defaultServerInfoItems = [
   {
+    id: "server-info-status",
     sortOrder: 1,
     title: "حالة السيرفر",
     value: "متصل",
     note: "الحالة الحالية المطابقة للبيانات المعروضة في لوحة السيرفر.",
   },
   {
+    id: "server-info-players",
     sortOrder: 2,
     title: "عدد اللاعبين",
     value: "16/100",
     note: "يمكنك تعديل الرقم من لوحة التحكم متى أردت.",
   },
   {
+    id: "server-info-connect",
     sortOrder: 3,
     title: "أمر الدخول (F8)",
     value: "connect 123.123.123.123",
     note: "انسخ الأمر والصقه داخل F8 أو استخدم زر دخول السيرفر.",
   },
   {
+    id: "server-info-restart",
     sortOrder: 4,
     title: "الريستارت القادم",
     value: "not scheduled",
     note: "لا يوجد ريستارت مجدول حاليًا حسب البيانات الحالية.",
   },
   {
+    id: "server-info-uptime",
     sortOrder: 5,
     title: "مدة التشغيل",
     value: "5 hrs, 50 mins",

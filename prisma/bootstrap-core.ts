@@ -27,31 +27,78 @@ export async function bootstrapDatabase() {
   try {
     const passwordHash = await hash(password, 12);
 
-    const [siteSetting, rulesCount, streamersCount, serverInfoCount] = await Promise.all([
-      prisma.siteSetting.findUnique({ where: { id: "site" } }),
-      prisma.rule.count(),
-      prisma.streamer.count(),
-      prisma.serverInfoItem.count(),
-    ]);
+    await prisma.siteSetting.upsert({
+      where: { id: "site" },
+      update: {},
+      create: {
+        ...siteSettingDefaults,
+      },
+    });
 
-    if (!siteSetting) {
-      await prisma.siteSetting.create({
-        data: {
-          ...siteSettingDefaults,
+    for (const rule of defaultRules) {
+      await prisma.rule.deleteMany({
+        where: {
+          id: { not: rule.id },
+          title: rule.title,
+          content: rule.content,
         },
+      });
+
+      await prisma.rule.upsert({
+        where: { id: rule.id },
+        update: {
+          sortOrder: rule.sortOrder,
+          title: rule.title,
+          content: rule.content,
+        },
+        create: rule,
       });
     }
 
-    if (rulesCount === 0) {
-      await prisma.rule.createMany({ data: defaultRules });
+    for (const streamer of defaultStreamers) {
+      await prisma.streamer.deleteMany({
+        where: {
+          id: { not: streamer.id },
+          name: streamer.name,
+          channelUrl: streamer.channelUrl,
+          description: streamer.description,
+        },
+      });
+
+      await prisma.streamer.upsert({
+        where: { id: streamer.id },
+        update: {
+          sortOrder: streamer.sortOrder,
+          name: streamer.name,
+          channelUrl: streamer.channelUrl,
+          imageUrl: streamer.imageUrl,
+          description: streamer.description,
+          isActive: streamer.isActive,
+        },
+        create: streamer,
+      });
     }
 
-    if (streamersCount === 0) {
-      await prisma.streamer.createMany({ data: defaultStreamers });
-    }
+    for (const item of defaultServerInfoItems) {
+      await prisma.serverInfoItem.deleteMany({
+        where: {
+          id: { not: item.id },
+          title: item.title,
+          value: item.value,
+          note: item.note,
+        },
+      });
 
-    if (serverInfoCount === 0) {
-      await prisma.serverInfoItem.createMany({ data: defaultServerInfoItems });
+      await prisma.serverInfoItem.upsert({
+        where: { id: item.id },
+        update: {
+          sortOrder: item.sortOrder,
+          title: item.title,
+          value: item.value,
+          note: item.note,
+        },
+        create: item,
+      });
     }
 
     await prisma.user.upsert({
